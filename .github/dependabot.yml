@@ -1,0 +1,52 @@
+version: 2
+
+updates:
+  # CDK app + dev deps (requirements.txt, requirements-dev.txt)
+  - package-ecosystem: pip
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      pip-root:
+        update-types: ['minor', 'patch']
+
+  # Lambda runtime deps (nbconvert/requirements.txt)
+  - package-ecosystem: pip
+    directory: /nbconvert
+    target-branch: develop
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      pip-lambda:
+        update-types: ['minor', 'patch']
+
+  # Lambda base image (nbconvert/Dockerfile)
+  - package-ecosystem: docker
+    directory: /nbconvert
+    target-branch: develop
+    schedule:
+      interval: weekly
+    ignore:
+      # Keep the Python runtime on 3.11; bump it deliberately
+      - dependency-name: 'public.ecr.aws/lambda/python'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+
+  # Actions used in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      actions:
+        update-types: ['minor', 'patch']
